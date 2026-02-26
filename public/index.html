@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Comms</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- AUTH CONTAINER -->
+  <div class="container" id="auth-container">
+    <div class="auth-box">
+      <h1 class="logo">Private<span class="highlight">Comms</span></h1>
+      <p class="subtitle">Secure communication channel</p>
+      
+      <div id="auth-error-msg" class="error-msg"></div>
+      
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password" />
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" id="btn-login" class="btn primary-btn">Login</button>
+          <button type="button" id="btn-register" class="btn secondary-btn">Register</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHAT CONTAINER -->
+  <div class="container hidden" id="chat-container">
+    <div class="chat-wrapper">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <h2 class="sidebar-logo">Private<span class="highlight">Comms</span></h2>
+        
+        <div class="user-profile">
+          <div class="avatar" id="current-user-avatar">?</div>
+          <div class="user-details">
+            <span id="current-user-email">email@example.com</span>
+            <span class="status-indicator online">Online</span>
+          </div>
+        </div>
+        
+        <div class="online-users-section">
+          <h3>Online Users (<span id="online-count">0</span>)</h3>
+          <ul id="online-users-list" class="users-list">
+            <!-- Populated via JS -->
+          </ul>
+        </div>
+        
+        <button id="btn-logout" class="btn logout-btn">Disconnect</button>
+      </aside>
+
+      <!-- Main Chat Area -->
+      <main class="chat-main">
+        <header class="chat-header">
+          <h3>Secure Room</h3>
+        </header>
+
+        <div class="messages" id="messages-container">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="typing-indicator" id="typing-indicator">
+          <!-- Someone is typing... -->
+        </div>
+
+        <form class="message-form" id="chat-form">
+          <input type="text" id="msg-input" placeholder="Type a secure message..." autocomplete="off" required />
+          <button class="btn send-btn" type="submit">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-send"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

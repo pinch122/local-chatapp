@@ -473,9 +473,12 @@ body {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
-  background-image:
-    radial-gradient(ellipse at 20% 80%, rgba(74, 144, 217, 0.04) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 30%, rgba(107, 92, 231, 0.04) 0%, transparent 50%);
+  background:
+    linear-gradient(rgba(10, 22, 40, 0.7), rgba(10, 22, 40, 0.7)),
+    url('stitch-bg.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .messages-area::-webkit-scrollbar {

@@ -1,3 +1,4 @@
+// KhushiesApp - Stitch-themed Chat 💙
 const API_URL = '/api';
 
 // DOM Elements

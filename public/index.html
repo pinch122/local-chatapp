@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0a1628">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>PrivateComms</title>
+  <title>KhushiesApp 💙</title>
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -18,45 +18,47 @@
   <div class="screen" id="auth-screen">
     <div class="auth-wrapper">
       <div class="auth-logo">
-        <div class="auth-logo-icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="url(#grad)" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round">
-            <defs>
-              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#833AB4" />
-                <stop offset="50%" style="stop-color:#FD1D1D" />
-                <stop offset="100%" style="stop-color:#FCB045" />
-              </linearGradient>
-            </defs>
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
+        <div class="stitch-face">
+          <div class="stitch-ear left"></div>
+          <div class="stitch-ear right"></div>
+          <div class="stitch-head">
+            <div class="stitch-eyes">
+              <div class="eye">
+                <div class="pupil"></div>
+              </div>
+              <div class="eye">
+                <div class="pupil"></div>
+              </div>
+            </div>
+            <div class="stitch-nose"></div>
+          </div>
         </div>
-        <h1>PrivateComms</h1>
-        <p class="auth-tagline">Messages disappear after 1 hour ✨</p>
+        <h1>Khushies<span class="accent">App</span></h1>
+        <p class="auth-tagline">Ohana means family 💙 Messages vanish in 1 hour ✨</p>
       </div>
 
       <div id="auth-error-msg" class="error-msg"></div>
 
       <form id="auth-form" autocomplete="off">
         <div class="input-group">
-          <input type="email" id="email" required placeholder="Email address" autocomplete="off" />
+          <input type="email" id="email" required placeholder="📧 Email address" autocomplete="off" />
         </div>
         <div class="input-group">
-          <input type="password" id="password" required placeholder="Password" autocomplete="off" />
+          <input type="password" id="password" required placeholder="🔒 Password" autocomplete="off" />
         </div>
 
         <button type="submit" id="btn-login" class="btn btn-primary">Log In</button>
         <button type="button" id="btn-register" class="btn btn-secondary">Create Account</button>
       </form>
 
-      <p class="auth-footer">End-to-end ephemeral messaging</p>
+      <p class="auth-footer">🌺 Aloha! Your secret chat spot 🌺</p>
     </div>
   </div>
 
   <!-- CHAT SCREEN -->
   <div class="screen hidden" id="chat-screen">
 
-    <!-- Chat Header (Instagram-style) -->
+    <!-- Chat Header -->
     <header class="chat-header" id="chat-header">
       <div class="header-left">
         <button class="icon-btn" id="btn-toggle-users" aria-label="Online users">
@@ -70,7 +72,7 @@
         </button>
       </div>
       <div class="header-center">
-        <h1 class="header-title">PrivateComms</h1>
+        <h1 class="header-title">Khushies<span class="accent">App</span> 💙</h1>
         <span class="header-subtitle" id="online-status">Connecting...</span>
       </div>
       <div class="header-right">
@@ -88,7 +90,7 @@
     <!-- Online Users Drawer -->
     <div class="users-drawer hidden" id="users-drawer">
       <div class="drawer-header">
-        <h3>Online Now</h3>
+        <h3>🌴 Online Now</h3>
         <span class="online-badge" id="online-count">0</span>
       </div>
       <ul id="online-users-list" class="users-list"></ul>
@@ -98,11 +100,7 @@
     <div class="messages-area" id="messages-container">
       <div class="messages-start">
         <div class="ephemeral-notice">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-          Messages auto-delete after 1 hour
+          <span>🌺</span> Messages auto-delete after 1 hour <span>🌺</span>
         </div>
       </div>
     </div>
@@ -115,11 +113,11 @@
       <span class="typing-text" id="typing-text"></span>
     </div>
 
-    <!-- Message Input (Instagram-style bottom bar) -->
+    <!-- Message Input Bar -->
     <div class="message-bar">
       <form class="message-form" id="chat-form">
         <div class="input-wrapper">
-          <input type="text" id="msg-input" placeholder="Message..." autocomplete="off" maxlength="500" />
+          <input type="text" id="msg-input" placeholder="Say aloha... 🌊" autocomplete="off" maxlength="500" />
         </div>
         <button class="send-btn" type="submit" id="send-btn">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

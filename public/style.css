@@ -1,32 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 
 :root {
-  /* Stitch Color Palette */
   --stitch-blue: #4A90D9;
   --stitch-dark-blue: #2962a8;
   --stitch-light-blue: #7CB9E8;
   --stitch-purple: #6B5CE7;
-  --stitch-belly: #b8d4f0;
   --stitch-nose: #c45cba;
 
   --bg-primary: #0a1628;
-  --bg-secondary: #0f1f3d;
-  --bg-tertiary: #152544;
-  --bg-elevated: #1b3058;
-  --bg-input: #12203a;
-  --text-primary: #e8f4ff;
+  --bg-secondary: #0e1c33;
+  --bg-tertiary: #142240;
+  --bg-elevated: #1c2f54;
+  --text-primary: #f0f6ff;
   --text-secondary: #8ab4d9;
-  --text-tertiary: #5a8ab5;
-  --border: #1e3a5f;
+  --text-tertiary: #4a7ba5;
+  --border: #1a3055;
   --accent: var(--stitch-blue);
-  --accent-hover: var(--stitch-dark-blue);
   --gradient-stitch: linear-gradient(135deg, #4A90D9, #6B5CE7);
-  --gradient-tropical: linear-gradient(135deg, #FF6B8A, #FF9A76, #FFC764);
   --danger: #FF6B8A;
-  --success: #56D4A0;
+  --success: #4ADE80;
   --font: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --radius: 24px;
-  --radius-sm: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -37,20 +31,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html,
-body {
+html {
   height: 100%;
-  overflow: hidden;
+  background: var(--bg-primary);
 }
 
 body {
   font-family: var(--font);
   background: var(--bg-primary);
-  background-image:
-    radial-gradient(ellipse at 20% 50%, rgba(74, 144, 217, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(107, 92, 231, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(86, 212, 160, 0.05) 0%, transparent 50%);
   color: var(--text-primary);
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 .hidden {
@@ -61,98 +54,95 @@ body {
   color: var(--stitch-light-blue);
 }
 
-/* ==================== STITCH FACE (CSS art) ==================== */
+/* ==================== STITCH FACE ==================== */
 .stitch-face {
   position: relative;
-  width: 80px;
-  height: 80px;
-  margin: 0 auto 1rem;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
 }
 
 .stitch-head {
-  width: 80px;
-  height: 80px;
+  width: 72px;
+  height: 72px;
   background: var(--stitch-blue);
   border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
   position: relative;
-  box-shadow:
-    inset 0 -20px 30px rgba(0, 0, 0, 0.15),
-    0 8px 32px rgba(74, 144, 217, 0.3);
+  box-shadow: 0 6px 24px rgba(74, 144, 217, 0.35);
   overflow: hidden;
 }
 
 .stitch-head::after {
   content: '';
   position: absolute;
-  bottom: 8px;
+  bottom: 7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 42px;
-  height: 20px;
-  background: var(--stitch-belly);
+  width: 38px;
+  height: 18px;
+  background: #b8d4f0;
   border-radius: 50%;
   opacity: 0.7;
 }
 
 .stitch-ear {
   position: absolute;
-  width: 28px;
-  height: 48px;
+  width: 24px;
+  height: 42px;
   background: var(--stitch-blue);
   border-radius: 50% 50% 40% 40%;
-  top: -15px;
+  top: -12px;
   z-index: -1;
-  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.2);
 }
 
 .stitch-ear::after {
   content: '';
   position: absolute;
-  width: 14px;
-  height: 32px;
+  width: 12px;
+  height: 28px;
   background: var(--stitch-nose);
   border-radius: 50%;
-  top: 6px;
+  top: 5px;
   left: 50%;
   transform: translateX(-50%);
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .stitch-ear.left {
-  left: -8px;
+  left: -6px;
   transform: rotate(-25deg);
 }
 
 .stitch-ear.right {
-  right: -8px;
+  right: -6px;
   transform: rotate(25deg);
 }
 
 .stitch-eyes {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   position: absolute;
-  top: 22px;
+  top: 20px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
 }
 
 .eye {
-  width: 18px;
-  height: 20px;
+  width: 16px;
+  height: 18px;
   background: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .pupil {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   background: #1a1a2e;
   border-radius: 50%;
   position: relative;
@@ -166,8 +156,8 @@ body {
   height: 3px;
   background: white;
   border-radius: 50%;
-  top: 2px;
-  right: 2px;
+  top: 1px;
+  right: 1px;
 }
 
 @keyframes blink {
@@ -185,11 +175,11 @@ body {
 
 .stitch-nose {
   position: absolute;
-  width: 10px;
-  height: 8px;
+  width: 9px;
+  height: 7px;
   background: var(--stitch-nose);
   border-radius: 50%;
-  top: 42px;
+  top: 38px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
@@ -206,57 +196,53 @@ body {
 
 #auth-screen {
   background: var(--bg-primary);
-  background-image:
-    radial-gradient(ellipse at 30% 30%, rgba(74, 144, 217, 0.12) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 70%, rgba(107, 92, 231, 0.1) 0%, transparent 50%);
+  padding: var(--safe-top) 0 var(--safe-bottom);
 }
 
 .auth-wrapper {
   width: 100%;
-  max-width: 360px;
-  padding: 2rem 1.5rem;
+  max-width: 340px;
+  padding: 2rem 1.25rem;
 }
 
 .auth-logo {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .auth-logo h1 {
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 900;
-  letter-spacing: -0.5px;
   color: white;
 }
 
 .auth-tagline {
   color: var(--text-secondary);
-  font-size: 0.85rem;
-  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  margin-top: 6px;
   font-weight: 600;
 }
 
 .input-group {
-  margin-bottom: 0.75rem;
+  margin-bottom: 10px;
 }
 
 .input-group input {
   width: 100%;
   background: var(--bg-tertiary);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
   color: var(--text-primary);
   font-family: var(--font);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   outline: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s;
 }
 
 .input-group input:focus {
   border-color: var(--stitch-blue);
-  box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.2);
 }
 
 .input-group input::placeholder {
@@ -266,27 +252,21 @@ body {
 
 .btn {
   width: 100%;
-  padding: 14px;
+  padding: 13px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   font-family: var(--font);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.2s;
-  letter-spacing: 0.3px;
+  transition: all 0.15s;
 }
 
 .btn-primary {
   background: var(--gradient-stitch);
   color: white;
-  margin-bottom: 0.5rem;
-  box-shadow: 0 4px 20px rgba(74, 144, 217, 0.35);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(74, 144, 217, 0.45);
+  margin-bottom: 8px;
+  box-shadow: 0 4px 16px rgba(74, 144, 217, 0.3);
 }
 
 .btn-primary:active {
@@ -296,19 +276,14 @@ body {
 .btn-secondary {
   background: transparent;
   color: var(--stitch-light-blue);
-  border: 2px solid var(--border);
-}
-
-.btn-secondary:hover {
-  background: var(--bg-tertiary);
-  border-color: var(--stitch-blue);
+  border: 1.5px solid var(--border);
 }
 
 .error-msg {
   color: var(--danger);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   text-align: center;
-  margin-bottom: 0.75rem;
+  margin-bottom: 8px;
   min-height: 1rem;
   font-weight: 700;
 }
@@ -316,9 +291,8 @@ body {
 .auth-footer {
   text-align: center;
   color: var(--text-tertiary);
-  font-size: 0.75rem;
-  margin-top: 2rem;
-  letter-spacing: 0.5px;
+  font-size: 0.7rem;
+  margin-top: 1.5rem;
   font-weight: 700;
 }
 
@@ -329,18 +303,21 @@ body {
   height: 100dvh;
   position: relative;
   overflow: hidden;
+  background: var(--bg-primary);
 }
 
 /* ---- Header ---- */
 .chat-header {
   display: flex;
   align-items: center;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
-  border-bottom: 2px solid var(--border);
-  min-height: 56px;
+  padding: 10px 14px;
+  padding-top: calc(10px + var(--safe-top));
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  min-height: 52px;
   z-index: 100;
   position: relative;
+  flex-shrink: 0;
 }
 
 .header-left,
@@ -354,15 +331,14 @@ body {
 }
 
 .header-title {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 900;
-  letter-spacing: -0.3px;
 }
 
 .header-subtitle {
-  font-size: 0.7rem;
-  color: var(--text-tertiary);
-  font-weight: 700;
+  font-size: 0.65rem;
+  color: var(--success);
+  font-weight: 800;
 }
 
 .icon-btn {
@@ -370,33 +346,28 @@ body {
   border: none;
   color: var(--stitch-light-blue);
   cursor: pointer;
-  padding: 6px;
+  padding: 8px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
-}
-
-.icon-btn:hover {
-  background: var(--bg-elevated);
-  color: white;
+  transition: all 0.15s;
 }
 
 .icon-btn:active {
-  transform: scale(0.9);
+  transform: scale(0.85);
 }
 
 /* ---- Online Users Drawer ---- */
 .users-drawer {
   position: absolute;
-  top: 56px;
+  top: calc(52px + var(--safe-top));
   left: 0;
   right: 0;
   background: var(--bg-secondary);
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
   z-index: 90;
-  max-height: 200px;
+  max-height: 180px;
   overflow-y: auto;
   animation: slideDown 0.2s ease;
 }
@@ -404,7 +375,7 @@ body {
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
   }
 
   to {
@@ -417,11 +388,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px 8px;
+  padding: 10px 16px 6px;
 }
 
 .drawer-header h3 {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -431,54 +402,62 @@ body {
 .online-badge {
   background: var(--success);
   color: #0a1628;
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 900;
-  padding: 2px 10px;
-  border-radius: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
 }
 
 .users-list {
   list-style: none;
-  padding: 0 16px 12px;
+  padding: 0 16px 10px;
 }
 
 .users-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  font-size: 0.85rem;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
 .users-list li::before {
-  content: '🌊';
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
   flex-shrink: 0;
-  font-size: 0.7rem;
 }
 
 .user-you {
   color: var(--text-tertiary);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
 }
 
-/* ---- Messages Area ---- */
+/* ---- Messages Area (with Stitch wallpaper like Instagram) ---- */
 .messages-area {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
-  background:
-    linear-gradient(rgba(10, 22, 40, 0.7), rgba(10, 22, 40, 0.7)),
+  position: relative;
+
+  /* Stitch wallpaper - Instagram style: subtle, dimmed */
+  background-color: var(--bg-primary);
+  background-image:
+    linear-gradient(rgba(10, 22, 40, 0.55), rgba(10, 22, 40, 0.55)),
     url('stitch-bg.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 .messages-area::-webkit-scrollbar {
@@ -488,39 +467,41 @@ body {
 .messages-start {
   display: flex;
   justify-content: center;
-  margin-bottom: 16px;
+  margin: 8px 0 12px;
 }
 
 .ephemeral-notice {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: var(--bg-tertiary);
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.7rem;
+  gap: 5px;
+  background: rgba(20, 34, 64, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 0.65rem;
   color: var(--text-tertiary);
   font-weight: 700;
-  border: 1px solid var(--border);
 }
 
-/* Message Bubbles - Stitch Theme */
+/* ---- Message Bubbles (Instagram-clean) ---- */
 .message {
   display: flex;
   flex-direction: column;
-  max-width: 78%;
-  animation: msgIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  max-width: 80%;
+  animation: msgIn 0.2s ease-out;
+  margin-bottom: 1px;
 }
 
 @keyframes msgIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.95);
+    transform: translateY(6px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -533,52 +514,61 @@ body {
 }
 
 .msg-bubble {
-  padding: 10px 16px;
-  font-size: 0.9rem;
+  padding: 9px 14px;
+  font-size: 0.88rem;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
-/* Received messages */
 .message.received .msg-bubble {
-  background: var(--bg-elevated);
+  background: rgba(20, 34, 64, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--text-primary);
-  border-radius: 20px 20px 20px 6px;
-  border: 1px solid var(--border);
+  border-radius: 18px 18px 18px 4px;
+  border: 1px solid rgba(26, 48, 85, 0.6);
 }
 
-/* Sent messages - Stitch gradient */
 .message.sent .msg-bubble {
   background: var(--gradient-stitch);
   color: white;
-  border-radius: 20px 20px 6px 20px;
-  box-shadow: 0 4px 16px rgba(74, 144, 217, 0.3);
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 2px 8px rgba(74, 144, 217, 0.25);
 }
 
-/* Grouped messages */
+/* Grouped corners */
+.message.received+.message.received {
+  margin-top: 0;
+}
+
 .message.received+.message.received .msg-bubble {
-  border-radius: 6px 20px 20px 6px;
+  border-radius: 4px 18px 18px 4px;
+}
+
+.message.sent+.message.sent {
+  margin-top: 0;
 }
 
 .message.sent+.message.sent .msg-bubble {
-  border-radius: 20px 6px 6px 20px;
+  border-radius: 18px 4px 4px 18px;
 }
 
 .msg-sender {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--stitch-light-blue);
-  margin-bottom: 3px;
-  padding-left: 6px;
+  margin-bottom: 2px;
+  padding-left: 4px;
   font-weight: 800;
+  margin-top: 6px;
 }
 
 .msg-time {
-  font-size: 0.6rem;
-  color: var(--text-tertiary);
-  margin-top: 3px;
-  padding: 0 6px;
+  font-size: 0.55rem;
+  color: rgba(138, 180, 217, 0.5);
+  margin-top: 2px;
+  padding: 0 4px;
   font-weight: 600;
 }
 
@@ -590,18 +580,19 @@ body {
 .typing-indicator {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 20px 8px;
+  gap: 6px;
+  padding: 4px 16px 6px;
+  flex-shrink: 0;
 }
 
 .typing-dots {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .typing-dots span {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--stitch-blue);
   animation: typingBounce 1.4s infinite;
@@ -625,23 +616,24 @@ body {
   }
 
   30% {
-    transform: translateY(-6px);
+    transform: translateY(-5px);
     opacity: 1;
   }
 }
 
 .typing-text {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--text-tertiary);
   font-weight: 700;
 }
 
-/* ---- Message Input Bar ---- */
+/* ---- Message Input Bar (Instagram-style) ---- */
 .message-bar {
-  padding: 10px 12px;
-  padding-bottom: calc(10px + var(--safe-bottom));
-  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
-  border-top: 2px solid var(--border);
+  padding: 8px 10px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .message-form {
@@ -652,26 +644,24 @@ body {
 
 .input-wrapper {
   flex: 1;
-  position: relative;
 }
 
 .input-wrapper input {
   width: 100%;
-  background: var(--bg-primary);
-  border: 2px solid var(--border);
-  border-radius: 24px;
-  padding: 12px 18px;
+  background: var(--bg-tertiary);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 11px 16px;
   color: var(--text-primary);
   font-family: var(--font);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   outline: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s;
 }
 
 .input-wrapper input:focus {
   border-color: var(--stitch-blue);
-  box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
 }
 
 .input-wrapper input::placeholder {
@@ -680,8 +670,8 @@ body {
 }
 
 .send-btn {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: none;
   background: var(--gradient-stitch);
@@ -691,17 +681,12 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.2s;
-  box-shadow: 0 4px 16px rgba(74, 144, 217, 0.35);
-}
-
-.send-btn:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 22px rgba(74, 144, 217, 0.5);
+  transition: all 0.15s;
+  box-shadow: 0 3px 12px rgba(74, 144, 217, 0.3);
 }
 
 .send-btn:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
 .send-btn svg {
@@ -709,55 +694,36 @@ body {
   margin-top: -1px;
 }
 
-/* ==================== RESPONSIVE ==================== */
-
+/* ==================== DESKTOP ==================== */
 @media (min-width: 500px) {
-  #auth-screen {
-    background: var(--bg-primary);
-    background-image:
-      radial-gradient(ellipse at 30% 30%, rgba(74, 144, 217, 0.1) 0%, transparent 50%),
-      radial-gradient(ellipse at 70% 70%, rgba(107, 92, 231, 0.08) 0%, transparent 50%);
-  }
-
   .auth-wrapper {
     background: var(--bg-secondary);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
     padding: 2.5rem 2rem;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
   }
 
   #chat-screen {
-    max-width: 500px;
+    max-width: 440px;
     margin: 0 auto;
-    border-left: 2px solid var(--border);
-    border-right: 2px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
   }
 }
 
 @media (min-width: 768px) {
   #chat-screen {
-    max-width: 480px;
-    margin: 20px auto;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    height: calc(100% - 40px);
-    height: calc(100dvh - 40px);
+    max-width: 420px;
+    margin: 16px auto;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    height: calc(100dvh - 32px);
     overflow: hidden;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   }
 
   .chat-header {
-    border-radius: var(--radius) var(--radius) 0 0;
-  }
-}
-
-@supports (padding: max(0px)) {
-  .chat-header {
-    padding-top: max(12px, env(safe-area-inset-top));
-  }
-
-  .message-bar {
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
   }
 }

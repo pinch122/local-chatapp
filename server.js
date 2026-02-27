@@ -15,7 +15,9 @@ const io = socketio(server, {
     cors: {
         origin: '*',
         methods: ['GET', 'POST']
-    }
+    },
+    // Allow WebSockets and long-polling for better compatibility
+    transports: ['websocket', 'polling']
 });
 
 // Middleware
@@ -33,6 +35,9 @@ app.use('/api/chat', require('./routes/chat'));
 
 // Serve static assets from public folder
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Health check endpoint (used by hosting platforms)
+app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
 // No fallback needed for this simple single-page app
 
@@ -66,10 +71,13 @@ io.on('connection', (socket) => {
     // Listen for chatMessage event
     socket.on('chatMessage', async (msgStr) => {
         try {
+            // Truncate to 500 chars to save storage
+            const text = String(msgStr).substring(0, 500);
+
             // Save message to DB
             const newMessage = new Message({
                 senderEmail: userEmail,
-                text: msgStr
+                text
             });
             const savedMessage = await newMessage.save();
 

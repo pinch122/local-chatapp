@@ -1,8 +1,8 @@
 const API_URL = '/api';
 
 // DOM Elements
-const authContainer = document.getElementById('auth-container');
-const chatContainer = document.getElementById('chat-container');
+const authScreen = document.getElementById('auth-screen');
+const chatScreen = document.getElementById('chat-screen');
 const authForm = document.getElementById('auth-form');
 const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
@@ -10,146 +10,163 @@ const btnLogin = document.getElementById('btn-login');
 const btnRegister = document.getElementById('btn-register');
 const authErrorMsg = document.getElementById('auth-error-msg');
 const btnLogout = document.getElementById('btn-logout');
+const btnToggleUsers = document.getElementById('btn-toggle-users');
+const usersDrawer = document.getElementById('users-drawer');
 
-const currentUserEmailEl = document.getElementById('current-user-email');
-const currentUserAvatarEl = document.getElementById('current-user-avatar');
+const onlineStatus = document.getElementById('online-status');
 const messagesContainer = document.getElementById('messages-container');
 const chatForm = document.getElementById('chat-form');
 const msgInput = document.getElementById('msg-input');
 const typingIndicator = document.getElementById('typing-indicator');
+const typingText = document.getElementById('typing-text');
 const onlineUsersList = document.getElementById('online-users-list');
 const onlineCount = document.getElementById('online-count');
 
 let socket = null;
 let currentEmail = null;
 let typingTimeout = null;
+let lastSender = null;
 
-// Initialize App
+// Initialize
 function init() {
     const token = localStorage.getItem('token');
     const email = localStorage.getItem('email');
 
     if (token && email) {
         currentEmail = email;
-        showChatPanel();
+        showChat();
         connectSocket(token);
         fetchMessages(token);
     } else {
-        showAuthPanel();
+        showAuth();
     }
 }
 
-// UI Toggles
-function showAuthPanel() {
-    authContainer.classList.remove('hidden');
-    chatContainer.classList.add('hidden');
+// Screen toggles
+function showAuth() {
+    authScreen.classList.remove('hidden');
+    chatScreen.classList.add('hidden');
 }
 
-function showChatPanel() {
-    authContainer.classList.add('hidden');
-    chatContainer.classList.remove('hidden');
-    currentUserEmailEl.textContent = currentEmail;
-    currentUserAvatarEl.textContent = currentEmail.charAt(0).toUpperCase();
-    messagesContainer.innerHTML = '';
+function showChat() {
+    authScreen.classList.add('hidden');
+    chatScreen.classList.remove('hidden');
+    lastSender = null;
 }
 
 function showError(msg) {
     authErrorMsg.textContent = msg;
-    setTimeout(() => {
-        authErrorMsg.textContent = '';
-    }, 4000);
+    setTimeout(() => { authErrorMsg.textContent = ''; }, 3000);
 }
 
-// API Calls
-async function handleAuth(url, isRegister) {
+// Auth
+async function handleAuth(endpoint) {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
 
     if (!email || !password) {
-        showError('Please enter email and password');
+        showError('Enter email and password');
         return;
     }
 
+    // Disable buttons during request
+    btnLogin.disabled = true;
+    btnRegister.disabled = true;
+
     try {
-        const response = await fetch(`${API_URL}/auth/${url}`, {
+        const res = await fetch(`${API_URL}/auth/${endpoint}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password })
         });
 
-        const data = await response.json();
+        const data = await res.json();
 
-        if (!response.ok) {
-            throw new Error(data.msg || 'Authentication failed');
-        }
+        if (!res.ok) throw new Error(data.msg || 'Auth failed');
 
-        // Success
         localStorage.setItem('token', data.token);
         localStorage.setItem('email', data.email);
         currentEmail = data.email;
 
-        // Clear form
         emailInput.value = '';
         passwordInput.value = '';
 
-        showChatPanel();
+        showChat();
         connectSocket(data.token);
         fetchMessages(data.token);
 
     } catch (err) {
         showError(err.message);
+    } finally {
+        btnLogin.disabled = false;
+        btnRegister.disabled = false;
     }
 }
 
 authForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    handleAuth('login', false);
+    handleAuth('login');
 });
 
 btnRegister.addEventListener('click', (e) => {
     e.preventDefault();
-    handleAuth('register', true);
+    handleAuth('register');
 });
 
 btnLogout.addEventListener('click', () => {
     localStorage.removeItem('token');
     localStorage.removeItem('email');
     currentEmail = null;
-    if (socket) {
-        socket.disconnect();
-        socket = null;
-    }
-    showAuthPanel();
+    if (socket) { socket.disconnect(); socket = null; }
+    showAuth();
 });
 
+// Toggle online users drawer
+btnToggleUsers.addEventListener('click', () => {
+    usersDrawer.classList.toggle('hidden');
+});
+
+// Close drawer when tapping messages area
+messagesContainer.addEventListener('click', () => {
+    if (!usersDrawer.classList.contains('hidden')) {
+        usersDrawer.classList.add('hidden');
+    }
+});
+
+// Fetch message history
 async function fetchMessages(token) {
     try {
         const res = await fetch(`${API_URL}/chat/messages`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
         const messages = await res.json();
+        // Clear the container but keep the ephemeral notice
+        const notice = messagesContainer.querySelector('.messages-start');
+        messagesContainer.innerHTML = '';
+        if (notice) messagesContainer.appendChild(notice);
+
+        lastSender = null;
         messages.forEach(msg => {
             appendMessage(msg.senderEmail, msg.text, msg.timestamp);
         });
         scrollToBottom();
     } catch (err) {
-        console.error('Error fetching previous messages', err);
+        console.error('Error fetching messages', err);
     }
 }
 
-// Socket Communication
+// Socket
 function connectSocket(token) {
-    socket = io({
-        auth: { token }
-    });
+    socket = io({ auth: { token } });
 
     socket.on('connect', () => {
-        console.log('Connected to socket server');
+        onlineStatus.textContent = 'Connected';
+        onlineStatus.style.color = '#00d46a';
     });
 
-    socket.on('connect_error', (err) => {
-        console.error('Socket connection error', err);
-        // Token might be expired
+    socket.on('connect_error', () => {
+        onlineStatus.textContent = 'Connection failed';
+        onlineStatus.style.color = '#ed4956';
         btnLogout.click();
     });
 
@@ -160,88 +177,99 @@ function connectSocket(token) {
 
     socket.on('typing', (data) => {
         if (data.isTyping && data.user !== currentEmail) {
-            typingIndicator.textContent = `${data.user.split('@')[0]} is typing...`;
+            typingText.textContent = `${data.user.split('@')[0]}`;
+            typingIndicator.classList.remove('hidden');
         } else {
-            typingIndicator.textContent = '';
+            typingIndicator.classList.add('hidden');
         }
     });
 
     socket.on('onlineUsers', (users) => {
         onlineCount.textContent = users.length;
+        onlineStatus.textContent = `${users.length} online`;
+        onlineStatus.style.color = '#00d46a';
+
         onlineUsersList.innerHTML = '';
         users.forEach(u => {
             const li = document.createElement('li');
-            li.textContent = u;
-            if (u === currentEmail) li.textContent += ' (You)';
+            const name = u.split('@')[0];
+            li.innerHTML = u === currentEmail
+                ? `${name} <span class="user-you">(you)</span>`
+                : name;
             onlineUsersList.appendChild(li);
         });
     });
 }
 
-// Chat UI Functions
+// Append message to UI
 function appendMessage(sender, text, time) {
     const isSent = sender === currentEmail;
+    const isGrouped = lastSender === sender;
+
     const msgDiv = document.createElement('div');
     msgDiv.className = `message ${isSent ? 'sent' : 'received'}`;
 
-    const timeObj = new Date(time);
-    const timeString = `${timeObj.getHours().toString().padStart(2, '0')}:${timeObj.getMinutes().toString().padStart(2, '0')}`;
+    let html = '';
 
-    msgDiv.innerHTML = `
-    <div class="msg-info">
-      <span>${sender.split('@')[0]}</span>
-      <span>${timeString}</span>
-    </div>
-    <div class="msg-bubble">${escapeHTML(text)}</div>
-  `;
+    // Show sender name for received messages (only first in group)
+    if (!isSent && !isGrouped) {
+        html += `<div class="msg-sender">${escapeHTML(sender.split('@')[0])}</div>`;
+    }
 
+    html += `<div class="msg-bubble">${escapeHTML(text)}</div>`;
+
+    // Show time
+    const t = new Date(time);
+    const timeStr = `${t.getHours().toString().padStart(2, '0')}:${t.getMinutes().toString().padStart(2, '0')}`;
+    html += `<div class="msg-time">${timeStr}</div>`;
+
+    msgDiv.innerHTML = html;
     messagesContainer.appendChild(msgDiv);
+
+    lastSender = sender;
 }
 
 function scrollToBottom() {
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    requestAnimationFrame(() => {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    });
 }
 
-// Utility to escape HTML and prevent basic XSS
 function escapeHTML(str) {
     return str.replace(/[&<>'"]/g,
         tag => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            "'": '&#39;',
-            '"': '&quot;'
+            '&': '&amp;', '<': '&lt;', '>': '&gt;',
+            "'": '&#39;', '"': '&quot;'
         }[tag] || tag)
     );
 }
 
-// Sending messages
+// Send message
 chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const msg = msgInput.value.trim();
-
     if (!msg || !socket) return;
 
     socket.emit('chatMessage', msg);
-
     msgInput.value = '';
-    // Stop typing indicator immediately
     socket.emit('typing', false);
     if (typingTimeout) clearTimeout(typingTimeout);
 });
 
-// Typing indicator functionality
+// Typing indicator
 msgInput.addEventListener('input', () => {
     if (!socket) return;
-
     socket.emit('typing', true);
-
     if (typingTimeout) clearTimeout(typingTimeout);
-
     typingTimeout = setTimeout(() => {
         socket.emit('typing', false);
     }, 2000);
 });
+
+// Prevent zoom on double-tap (mobile)
+document.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+}, { passive: false });
 
 // Boot
 init();

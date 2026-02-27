@@ -11,13 +11,7 @@ router.post('/register', async (req, res) => {
         return res.status(400).json({ msg: 'Please enter all fields' });
     }
 
-    // Check if email is in allowed list
-    const allowedEmailsStr = process.env.ALLOWED_EMAILS || '';
-    const allowedEmails = allowedEmailsStr.split(',').map(e => e.trim().toLowerCase());
-
-    if (!allowedEmails.includes(email.toLowerCase())) {
-        return res.status(403).json({ msg: 'Registration is not allowed for this email' });
-    }
+    // Open registration — anyone can sign up
 
     try {
         // Check for existing user

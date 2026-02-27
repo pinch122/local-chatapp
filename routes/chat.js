@@ -4,11 +4,13 @@ const auth = require('../middleware/auth');
 const Message = require('../models/Message');
 
 // GET /api/chat/messages
-// Get all messages
+// Get last 50 messages only (saves bandwidth + memory)
 router.get('/messages', auth, async (req, res) => {
     try {
-        // Fetch last 100 messages mostly, handle big queries
-        const messages = await Message.find().sort({ timestamp: 1 }).limit(200);
+        const messages = await Message.find()
+            .sort({ timestamp: 1 })
+            .limit(50)
+            .select('senderEmail text timestamp'); // Only fetch needed fields
         res.json(messages);
     } catch (err) {
         console.error(err.message);

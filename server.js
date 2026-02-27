@@ -24,10 +24,17 @@ const io = socketio(server, {
 app.use(cors());
 app.use(express.json());
 
+// Log environment check (safe - no secrets printed)
+console.log('ENV CHECK:', {
+    MONGO_URI: process.env.MONGO_URI ? 'SET (' + process.env.MONGO_URI.substring(0, 20) + '...)' : 'MISSING!',
+    JWT_SECRET: process.env.JWT_SECRET ? 'SET' : 'MISSING!',
+    PORT: process.env.PORT || '3000 (default)'
+});
+
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log('MongoDB Connected'))
-    .catch(err => console.log('MongoDB connection error:', err));
+    .catch(err => console.log('MongoDB connection error:', err.message));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
@@ -39,7 +46,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Health check endpoint (used by hosting platforms)
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
-// No fallback needed for this simple single-page app
+// Global error handler — always return JSON
+app.use((err, req, res, next) => {
+    console.error('Unhandled error:', err.message);
+    res.status(500).json({ msg: err.message || 'Server error' });
+});
 
 // Real-time Chat Socket.IO
 // Map socket ID to email

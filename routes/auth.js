@@ -2,7 +2,9 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const db = require('../db');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'khushies-local-secret';
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
@@ -11,37 +13,29 @@ router.post('/register', async (req, res) => {
         return res.status(400).json({ msg: 'Please enter all fields' });
     }
 
-    // Open registration — anyone can sign up
-
     try {
-        // Check for existing user
-        let user = await User.findOne({ email: email.toLowerCase() });
-        if (user) {
+        // Check if user exists
+        const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email.toLowerCase());
+        if (existing) {
             return res.status(400).json({ msg: 'User already exists' });
         }
 
-        user = new User({ email: email.toLowerCase(), password });
-
-        // Hash password
+        // Hash password & save
         const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(password, salt);
+        const hashedPassword = await bcrypt.hash(password, salt);
 
-        await user.save();
+        db.prepare('INSERT INTO users (email, password) VALUES (?, ?)').run(
+            email.toLowerCase(),
+            hashedPassword
+        );
 
         // Create JWT
-        const payload = { email: user.email };
-        jwt.sign(
-            payload,
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' },
-            (err, token) => {
-                if (err) throw err;
-                res.status(201).json({ token, email: user.email });
-            }
-        );
+        const token = jwt.sign({ email: email.toLowerCase() }, JWT_SECRET, { expiresIn: '7d' });
+        res.status(201).json({ token, email: email.toLowerCase() });
+
     } catch (err) {
         console.error(err.message);
-        res.status(500).send('Server error');
+        res.status(500).json({ msg: 'Server error' });
     }
 });
 
@@ -53,32 +47,25 @@ router.post('/login', async (req, res) => {
     }
 
     try {
-        // Check for existing user
-        const user = await User.findOne({ email: email.toLowerCase() });
+        // Find user
+        const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email.toLowerCase());
         if (!user) {
             return res.status(400).json({ msg: 'Invalid credentials' });
         }
 
-        // Validate password
+        // Check password
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).json({ msg: 'Invalid credentials' });
         }
 
         // Create JWT
-        const payload = { email: user.email };
-        jwt.sign(
-            payload,
-            process.env.JWT_SECRET,
-            { expiresIn: '7d' },
-            (err, token) => {
-                if (err) throw err;
-                res.json({ token, email: user.email });
-            }
-        );
+        const token = jwt.sign({ email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+        res.json({ token, email: user.email });
+
     } catch (err) {
         console.error(err.message);
-        res.status(500).send('Server error');
+        res.status(500).json({ msg: 'Server error' });
     }
 });
 

@@ -1,13 +1,14 @@
-try { require('dotenv').config(); } catch (e) { /* no .env file in production */ }
+try { require('dotenv').config(); } catch (e) { }
 const express = require('express');
 const http = require('http');
 const socketio = require('socket.io');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const jwt = require('jsonwebtoken');
+const os = require('os');
 
-const Message = require('./models/Message');
+// Local SQLite database
+const db = require('./db');
 
 const app = express();
 const server = http.createServer(app);
@@ -16,7 +17,6 @@ const io = socketio(server, {
         origin: '*',
         methods: ['GET', 'POST']
     },
-    // Allow WebSockets and long-polling for better compatibility
     transports: ['websocket', 'polling']
 });
 
@@ -24,101 +24,116 @@ const io = socketio(server, {
 app.use(cors());
 app.use(express.json());
 
-// Log environment check (safe - no secrets printed)
-console.log('ENV CHECK:', {
-    MONGO_URI: process.env.MONGO_URI ? 'SET (' + process.env.MONGO_URI.substring(0, 20) + '...)' : 'MISSING!',
-    JWT_SECRET: process.env.JWT_SECRET ? 'SET' : 'MISSING!',
-    PORT: process.env.PORT || '3000 (default)'
-});
-
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log('MongoDB Connected'))
-    .catch(err => console.log('MongoDB connection error:', err.message));
-
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/chat', require('./routes/chat'));
 
-// Serve static assets from public folder
+// Serve static assets
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Health check endpoint (used by hosting platforms)
+// Health check
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
-// Global error handler — always return JSON
+// Global error handler
 app.use((err, req, res, next) => {
-    console.error('Unhandled error:', err.message);
+    console.error('Error:', err.message);
     res.status(500).json({ msg: err.message || 'Server error' });
 });
 
-// Real-time Chat Socket.IO
-// Map socket ID to email
+// Auto-delete messages older than 1 hour (runs every 10 minutes)
+setInterval(() => {
+    try {
+        const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+        const result = db.prepare('DELETE FROM messages WHERE timestamp < ?').run(oneHourAgo);
+        if (result.changes > 0) {
+            console.log(`🗑️  Cleaned up ${result.changes} old messages`);
+        }
+    } catch (err) {
+        console.error('Cleanup error:', err.message);
+    }
+}, 10 * 60 * 1000); // Every 10 minutes
+
+// Socket.IO - Real-time Chat
 const onlineUsers = new Map();
 
-// Middleware to authenticate socket connections
 io.use((socket, next) => {
     if (socket.handshake.auth && socket.handshake.auth.token) {
-        const token = socket.handshake.auth.token;
         try {
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            socket.user = decoded; // { email }
+            const decoded = jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET || 'khushies-local-secret');
+            socket.user = decoded;
             next();
         } catch (err) {
-            return next(new Error('Authentication error: invalid token'));
+            return next(new Error('Authentication error'));
         }
     } else {
-        return next(new Error('Authentication error: no token provided'));
+        return next(new Error('No token provided'));
     }
 });
 
 io.on('connection', (socket) => {
     const userEmail = socket.user.email;
-    console.log(`User connected: ${userEmail}`);
+    console.log(`✅ ${userEmail} connected`);
 
     onlineUsers.set(socket.id, userEmail);
     io.emit('onlineUsers', Array.from(new Set(onlineUsers.values())));
 
-    // Listen for chatMessage event
-    socket.on('chatMessage', async (msgStr) => {
+    socket.on('chatMessage', (msgStr) => {
         try {
-            // Truncate to 500 chars to save storage
             const text = String(msgStr).substring(0, 500);
+            const timestamp = new Date().toISOString();
 
-            // Save message to DB
-            const newMessage = new Message({
-                senderEmail: userEmail,
-                text
-            });
-            const savedMessage = await newMessage.save();
+            const result = db.prepare(
+                'INSERT INTO messages (senderEmail, text, timestamp) VALUES (?, ?, ?)'
+            ).run(userEmail, text, timestamp);
 
-            // Broadcast to everyone including sender
             io.emit('message', {
-                id: savedMessage._id,
-                senderEmail: savedMessage.senderEmail,
-                text: savedMessage.text,
-                timestamp: savedMessage.timestamp
+                id: result.lastInsertRowid,
+                senderEmail: userEmail,
+                text,
+                timestamp
             });
         } catch (err) {
-            console.error('Error saving message from socket', err);
+            console.error('Message error:', err.message);
         }
     });
 
-    // Listen for typing events
     socket.on('typing', (isTyping) => {
-        socket.broadcast.emit('typing', {
-            user: userEmail,
-            isTyping
-        });
+        socket.broadcast.emit('typing', { user: userEmail, isTyping });
     });
 
-    // Disconnect
     socket.on('disconnect', () => {
-        console.log(`User disconnected: ${userEmail}`);
+        console.log(`❌ ${userEmail} disconnected`);
         onlineUsers.delete(socket.id);
         io.emit('onlineUsers', Array.from(new Set(onlineUsers.values())));
     });
 });
 
+// Get local IP address
+function getLocalIP() {
+    const interfaces = os.networkInterfaces();
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name]) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                return iface.address;
+            }
+        }
+    }
+    return '127.0.0.1';
+}
+
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const localIP = getLocalIP();
+
+server.listen(PORT, '0.0.0.0', () => {
+    console.log('');
+    console.log('🧵 ═══════════════════════════════════════');
+    console.log('   KhushiesApp is running! 💙');
+    console.log('───────────────────────────────────────────');
+    console.log(`   Local:   http://localhost:${PORT}`);
+    console.log(`   Network: http://${localIP}:${PORT}`);
+    console.log('───────────────────────────────────────────');
+    console.log('   Share the Network URL with friends');
+    console.log('   on the same WiFi to start chatting!');
+    console.log('═══════════════════════════════════════════');
+    console.log('');
+});

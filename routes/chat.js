@@ -1,20 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
-const Message = require('../models/Message');
+const db = require('../db');
 
-// GET /api/chat/messages
-// Get last 50 messages only (saves bandwidth + memory)
-router.get('/messages', auth, async (req, res) => {
+// GET /api/chat/messages — last 50 messages
+router.get('/messages', auth, (req, res) => {
     try {
-        const messages = await Message.find()
-            .sort({ timestamp: 1 })
-            .limit(50)
-            .select('senderEmail text timestamp'); // Only fetch needed fields
+        const messages = db.prepare(
+            'SELECT id, senderEmail, text, timestamp FROM messages ORDER BY timestamp ASC LIMIT 50'
+        ).all();
         res.json(messages);
     } catch (err) {
         console.error(err.message);
-        res.status(500).send('Server Error');
+        res.status(500).json({ msg: 'Server error' });
     }
 });
 

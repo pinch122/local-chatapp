@@ -127,7 +127,7 @@ const localIP = getLocalIP();
 server.listen(PORT, '0.0.0.0', () => {
     console.log('');
     console.log('🧵 ═══════════════════════════════════════');
-    console.log('   KhushiesApp is running! 💙');
+    console.log('   ChatApp is running! 💙');
     console.log('───────────────────────────────────────────');
     console.log(`   Local:   http://localhost:${PORT}`);
     console.log(`   Network: http://${localIP}:${PORT}`);
